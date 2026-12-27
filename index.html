@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ignacio Boss | Barbería VIP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              400: '#F5D061',
+              500: '#D4AF37',
+              600: '#B59226',
+            },
+            dark: {
+              900: '#09090B',
+              800: '#121216',
+              700: '#1B1B22',
+              600: '#272732',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #09090B; color: #F4F4F5; font-family: system-ui, -apple-system, sans-serif; }
+    .gold-gradient { background: linear-gradient(135deg, #F5D061 0%, #D4AF37 50%, #9E7B1C 100%); }
+    .gold-text { background: linear-gradient(135deg, #F5D061 0%, #D4AF37 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .card-vip { background: #121216; border: 1px solid #272732; }
+    .card-vip:hover { border-color: rgba(212, 175, 55, 0.4); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    input, select { outline: none; }
+    input:focus, select:focus { border-color: #D4AF37 !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-dark-900/95 backdrop-blur border-b border-dark-600">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-dark-900 font-black text-lg shadow-lg shadow-gold-500/20">
+          IB
+        </div>
+        <div>
+          <h1 class="font-black tracking-wider text-lg leading-tight gold-text">IGNACIO BOSS</h1>
+          <p class="text-[11px] text-zinc-400 tracking-widest uppercase">Barbería &amp; Lounge VIP</p>
+        </div>
+      </div>
+
+      <!-- Switch Panel -->
+      <div class="flex items-center bg-dark-800 border border-dark-600 rounded-xl p-1">
+        <button id="btnModeClient" onclick="switchPanel('client')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gold-500 text-dark-900">
+          <i class="fa-solid fa-user mr-1.5"></i>Cliente
+        </button>
+        <button id="btnModeBarber" onclick="switchPanel('barber')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white">
+          <i class="fa-solid fa-scissors mr-1.5"></i>Barbero
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-dark-800 border border-gold-500/60 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 fade-in">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-gold-400 text-lg"></i>
+    <span id="toastMsg" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== PANEL CLIENTE ==================== -->
+    <section id="panelClient" class="fade-in">
+
+      <!-- Auth View (Login / Registro por Nombre, Apellido y RUT) -->
+      <div id="clientAuthView" class="max-w-md mx-auto mt-4">
+        <div class="card-vip rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 mx-auto rounded-full bg-gold-500/10 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-3">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white">Bienvenido a <span class="gold-text">Ignacio Boss</span></h2>
+            <p class="text-sm text-zinc-400 mt-1">Ingresa con tu RUT para ver tus citas, sellos, membresía e historial.</p>
+          </div>
+
+          <!-- Tabs Login / Registro -->
+          <div class="grid grid-cols-2 bg-dark-900 rounded-xl p-1 border border-dark-600 mb-5">
+            <button id="tabLogin" onclick="setAuthTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-dark-700 text-gold-400 transition">Ingresar</button>
+            <button id="tabRegister" onclick="setAuthTab('register')" class="py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition">Registrarme</button>
+          </div>
+
+          <!-- Form Login -->
+          <form id="formClientLogin" onsubmit="handleClientLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">RUT</label>
+              <input id="loginRut" type="text" placeholder="Ej: 18.452.910-3" maxlength="12" required oninput="formatRutInput(this)"
+                class="w-full bg-dark-900 border border-dark-600 rounded-xl px-4 py-3 text-white text-sm" />
+            </div>
+            <button type="submit" class="w-full gold-gradient text-dark-900 font-bold py-3 rounded-xl hover:opacity-95 transition shadow-lg shadow-gold-500/20">
+              Entrar a mi Perfil
+            </button>
+          </form>
+
+          <!-- Form Registro -->
+          <form id="formClientRegister" onsubmit="handleClientRegister(event)" class="space-y-4 hidden">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Nombre</label>
+                <input id="regNombre" type="text" placeholder="Ej: Matías" required
+                  class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-white text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Apellido</label>
+                <input id="regApellido" type="text" placeholder="Ej: Soto" required
+                  class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-white text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">RUT</label>
+              <input id="regRut" type="text" placeholder="Ej: 19.304.112-K" maxlength="12" required oninput="formatRutInput(this)"
+                class="w-full bg-dark-900 border border-dark-600 rounded-xl px-4 py-2.5 text-white text-sm" />
+            </div>
+            <button type="submit" class="w-full gold-gradient text-dark-900 font-bold py-3 rounded-xl hover:opacity-95 transition shadow-lg shadow-gold-500/20">
+              Crear Cuenta VIP
+            </button>
+          </form>
+
+          <div class="mt-6 pt-4 border-t border-dark-600 text-xs text-zinc-400">
+            <p class="font-semibold text-zinc-300 mb-1">Cuentas demo rápidas:</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="quickDemoLogin('18.452.910-3')" class="px-2.5 py-1 rounded-lg bg-dark-700 hover:bg-dark-600 text-gold-400 border border-dark-600">18.452.910-3 (Matías)</button>
+              <button onclick="quickDemoLogin('19.304.112-K')" class="px-2.5 py-1 rounded-lg bg-dark-700 hover:bg-dark-600 text-gold-400 border border-dark-600">19.304.112-K (Sebastián)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Dashboard View -->
+      <div id="clientDashboardView" class="hidden space-y-6">
+        <!-- Welcome bar -->
+        <div class="card-vip rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs text-gold-400 uppercase tracking-widest font-semibold">Panel de Cliente</p>
+            <h2 id="clientGreeting" class="text-2xl font-bold text-white mt-0.5">Hola, Cliente</h2>
+            <p id="clientRutDisplay" class="text-xs text-zinc-400 mt-0.5">RUT: --</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-dark-900 border border-dark-600 rounded-xl px-4 py-2 text-center">
+              <p class="text-[11px] text-zinc-400 uppercase">Visitas</p>
+              <p id="statClientVisits" class="text-lg font-bold text-white">0</p>
+            </div>
+            <div class="bg-dark-900 border border-dark-600 rounded-xl px-4 py-2 text-center">
+              <p class="text-[11px] text-zinc-400 uppercase">Total Gastado</p>
+              <p id="statClientSpent" class="text-lg font-bold text-gold-400">$0</p>
+            </div>
+            <button onclick="logoutClient()" class="px-3.5 py-2.5 rounded-xl bg-dark-700 hover:bg-red-500/20 hover:text-red-400 border border-dark-600 text-xs font-semibold transition">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>Salir
+            </button>
+          </div>
+        </div>
+
+        <!-- Client Sub-navigation -->
+        <div class="flex flex-wrap gap-2 border-b border-dark-600 pb-3">
+          <button onclick="switchClientTab('book')" data-ctab="book" class="ctab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-dark-900">
+            <i class="fa-solid fa-calendar-plus mr-1.5"></i>Agendar Hora
+          </button>
+          <button onclick="switchClientTab('loyalty')" data-ctab="loyalty" class="ctab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40">
+            <i class="fa-solid fa-stamp mr-1.5"></i>Tarjeta 10 Sellos
+          </button>
+          <button onclick="switchClientTab('memberships')" data-ctab="memberships" class="ctab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40">
+            <i class="fa-solid fa-gem mr-1.5"></i>Membresías VIP
+          </button>
+          <button onclick="switchClientTab('history')" data-ctab="history" class="ctab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40">
+            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Mi Historial
+          </button>
+        </div>
+
+        <!-- TAB: Agendar -->
+        <div id="ctab-book" class="grid lg:grid-cols-5 gap-6">
+          <div class="lg:col-span-3 space-y-3">
+            <h3 class="text-lg font-bold text-white mb-2">1. Selecciona tu Servicio</h3>
+            <div id="servicesGrid" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="lg:col-span-2">
+            <div class="card-vip rounded-2xl p-5 sticky top-24">
+              <h3 class="text-lg font-bold text-white mb-4">2. Confirma tu Hora</h3>
+              <form onsubmit="handleBookAppointment(event)" class="space-y-4">
+                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3">
+                  <p class="text-[11px] text-zinc-400 uppercase">Servicio Elegido</p>
+                  <p id="selectedServiceName" class="text-sm font-bold text-gold-400 mt-0.5">Selecciona un servicio</p>
+                  <p id="selectedServicePrice" class="text-xs text-zinc-300 mt-0.5">$0</p>
+                  <p id="discountNote" class="text-xs text-emerald-400 font-semibold mt-1 hidden"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Fecha</label>
+                    <input id="bookDate" type="date" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Hora</label>
+                    <select id="bookTime" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
+                      <option value="10:00">10:00</option>
+                      <option value="11:00">11:00</option>
+                      <option value="12:00">12:00</option>
+                      <option value="13:00">13:00</option>
+                      <option value="15:00">15:00</option>
+                      <option value="16:00">16:00</option>
+                      <option value="17:00">17:00</option>
+                      <option value="18:00">18:00</option>
+                      <option value="19:00">19:00</option>
+                      <option value="20:00">20:00</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Notas (opcional)</label>
+                  <input id="bookNote" type="text" placeholder="Ej: Degradado bajo, perfilado..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white" />
+                </div>
+                <button type="submit" class="w-full gold-gradient text-dark-900 font-bold py-3 rounded-xl hover:opacity-95 transition">
+                  Confirmar Reserva
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Tarjeta 10 Sellos -->
+        <div id="ctab-loyalty" class="hidden">
+          <div class="card-vip rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Programa de Fidelidad</span>
+                <h3 class="text-2xl font-black text-white mt-1">Tarjeta de 10 Sellos</h3>
+                <p class="text-sm text-zinc-400">Cada corte completado suma 1 sello a tu tarjeta.</p>
+              </div>
+              <div class="bg-dark-900 border border-gold-500/40 rounded-xl px-4 py-2 text-center">
+                <p class="text-[11px] text-zinc-400 uppercase">Sellos Actuales</p>
+                <p id="loyaltyCountBig" class="text-3xl font-black gold-text">0 / 10</p>
+              </div>
+            </div>
+
+            <!-- Grid de 10 sellos -->
+            <div id="stampsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6"></div>
+
+            <!-- Beneficios -->
+            <div class="grid sm:grid-cols-2 gap-4 pt-4 border-t border-dark-600">
+              <div class="bg-dark-900 border border-dark-600 rounded-xl p-4 flex items-start gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gold-500/15 text-gold-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-percent"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-white text-sm">Sello N° 5 → 50% DCTO</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5">Al completar tu 5° sello obtienes un 50% de descuento en tu próximo corte.</p>
+                </div>
+              </div>
+              <div class="bg-dark-900 border border-dark-600 rounded-xl p-4 flex items-start gap-3">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-gift"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-white text-sm">Sello N° 10 → CORTE GRATIS</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5">Tu décimo corte va por cuenta de Ignacio Boss completamente gratis.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Membresías -->
+        <div id="ctab-memberships" class="hidden space-y-6">
+          <div id="activeMembershipBanner" class="hidden card-vip border-gold-500/60 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Membresía Activa</span>
+              <h3 id="activeMemName" class="text-xl font-bold text-white mt-0.5">--</h3>
+              <p id="activeMemCuts" class="text-sm text-zinc-300 mt-0.5">--</p>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-400 text-xs font-bold uppercase">Plan Mensual</span>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5" id="membershipsGrid"></div>
+        </div>
+
+        <!-- TAB: Mi Historial -->
+        <div id="ctab-history" class="hidden space-y-4">
+          <h3 class="text-lg font-bold text-white">Historial de Citas, Visitas y Gastos</h3>
+          <div id="clientHistoryList" class="space-y-3"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== PANEL BARBERO ==================== -->
+    <section id="panelBarber" class="hidden fade-in">
+
+      <!-- PIN Lock View -->
+      <div id="barberPinView" class="max-w-sm mx-auto mt-10">
+        <div class="card-vip rounded-2xl p-7 text-center shadow-2xl">
+          <div class="w-14 h-14 mx-auto rounded-full bg-gold-500/10 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-4">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h2 class="text-xl font-bold text-white">Acceso Barbero</h2>
+          <p class="text-xs text-zinc-400 mt-1 mb-6">Ingresa tu código PIN de seguridad para administrar Ignacio Boss.</p>
+          <form onsubmit="handleBarberLogin(event)" class="space-y-4">
+            <input id="barberPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required
+              class="w-full text-center tracking-[0.5em] text-2xl font-bold bg-dark-900 border border-dark-600 rounded-xl px-4 py-3 text-gold-400" />
+            <button type="submit" class="w-full gold-gradient text-dark-900 font-bold py-3 rounded-xl hover:opacity-95 transition">
+              Desbloquear Panel
+            </button>
+          </form>
+          <p class="text-[11px] text-zinc-500 mt-4">Código inicial: <span class="text-gold-400 font-mono">1952</span> (editable dentro del panel)</p>
+        </div>
+      </div>
+
+      <!-- Barber Dashboard View -->
+      <div id="barberDashboardView" class="hidden space-y-6">
+        <!-- Header bar -->
+        <div class="card-vip rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs text-gold-400 uppercase tracking-widest font-semibold">Administración</p>
+            <h2 class="text-2xl font-bold text-white">Panel de Barbero · Ignacio Boss</h2>
+          </div>
+          <button onclick="logoutBarber()" class="px-4 py-2 rounded-xl bg-dark-700 hover:bg-red-500/20 hover:text-red-400 border border-dark-600 text-xs font-semibold transition">
+            <i class="fa-solid fa-lock mr-1.5"></i>Bloquear Panel
+          </button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-vip rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 uppercase">Citas Pendientes</p>
+            <p id="kpiPending" class="text-2xl font-black text-gold-400 mt-1">0</p>
+          </div>
+          <div class="card-vip rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 uppercase">Clientes Registrados</p>
+            <p id="kpiClients" class="text-2xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="card-vip rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 uppercase">Membresías Activas</p>
+            <p id="kpiMembers" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="card-vip rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 uppercase">Ingresos Totales</p>
+            <p id="kpiRevenue" class="text-2xl font-black gold-text mt-1">$0</p>
+          </div>
+        </div>
+
+        <!-- Barber Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-dark-600 pb-3">
+          <button onclick="switchBarberTab('agenda')" data-btab="agenda" class="btab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-dark-900">
+            <i class="fa-solid fa-calendar-check mr-1.5"></i>Agenda de Citas
+          </button>
+          <button onclick="switchBarberTab('clients')" data-btab="clients" class="btab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40">
+            <i class="fa-solid fa-users mr-1.5"></i>Clientes y Sellos
+          </button>
+          <button onclick="switchBarberTab('security')" data-btab="security" class="btab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40">
+            <i class="fa-solid fa-shield-halved mr-1.5"></i>Seguridad (PIN)
+          </button>
+        </div>
+
+        <!-- BTAB: Agenda -->
+        <div id="btab-agenda" class="space-y-3">
+          <div id="barberAppointmentsList" class="space-y-3"></div>
+        </div>
+
+        <!-- BTAB: Clientes -->
+        <div id="btab-clients" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="searchClientInput" type="text" oninput="renderBarberClients()" placeholder="Buscar por nombre, apellido o RUT..."
+              class="flex-1 bg-dark-800 border border-dark-600 rounded-xl px-4 py-2.5 text-sm text-white" />
+          </div>
+          <div id="barberClientsList" class="grid md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- BTAB: Seguridad PIN -->
+        <div id="btab-security" class="hidden max-w-md">
+          <div class="card-vip rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white">Cambiar Código PIN del Barbero</h3>
+            <p class="text-xs text-zinc-400">Actualiza tu clave numérica para proteger el acceso a tu panel.</p>
+            <form onsubmit="handleChangePin(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">PIN Actual</label>
+                <input id="oldPinInput" type="password" inputmode="numeric" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-white text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Nuevo PIN (mínimo 4 dígitos)</label>
+                <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="6" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-white text-sm" />
+              </div>
+              <button type="submit" class="w-full gold-gradient text-dark-900 font-bold py-2.5 rounded-xl hover:opacity-95 transition">
+                Guardar Nuevo PIN
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-dark-600 py-5 text-center text-xs text-zinc-500">
+    © 2026 Ignacio Boss Barbería VIP · Todos los datos se guardan localmente en este dispositivo.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'ignacio_boss_db_v2';
+
+    const SERVICES = [
+      { id: 'corte', name: 'Corte Clásico / Degradado', price: 14000, duration: '40 min', desc: 'Corte de precisión, lavado y peinado con producto.', icon: 'fa-scissors' },
+      { id: 'corte_barba', name: 'Corte + Barba VIP', price: 20000, duration: '60 min', desc: 'Corte completo, perfilado de barba, toalla caliente y producto.', icon: 'fa-user-tie' },
+      { id: 'cejas', name: 'Perfilado de Cejas', price: 5000, duration: '15 min', desc: 'Diseño y limpieza natural con navaja o pinza.', icon: 'fa-eye' },
+      { id: 'masaje', name: 'Masaje con Pistola Pro', price: 8000, duration: '20 min', desc: 'Descarga cervical y de hombros con pistola profesional.', icon: 'fa-spa' }
+    ];
+
+    const MEMBERSHIPS = [
+      {
+        id: 'mem_2',
+        name: 'Plan Mensual 2 Cortes',
+        price: 25000,
+        cuts: 2,
+        badge: 'Esencial',
+        features: [
+          '2 cortes mensuales',
+          'Producto incluido',
+          'Perfilado de cejas',
+          'Masaje con pistola profesional',
+          '1 bebestible a elección'
+        ]
+      },
+      {
+        id: 'mem_3',
+        name: 'Plan Mensual 3 Cortes',
+        price: 35000,
+        cuts: 3,
+        badge: 'Popular',
+        features: [
+          '3 cortes mensuales',
+          'Masaje con pistola profesional',
+          'Cejas incluidas',
+          'Producto incluido',
+          'Bebestible a elección'
+        ]
+      },
+      {
+        id: 'mem_gold',
+        name: 'Membresía Gold VIP',
+        price: 50000,
+        cuts: 4,
+        badge: 'VIP Gold',
+        featured: true,
+        features: [
+          '4 cortes mensuales',
+          'Masaje con pistola profesional',
+          'Producto incluido',
+          'Bebestible a elección',
+          'Prioridad de agenda'
+        ]
+      }
+    ];
+
+    function defaultDB() {
+      return {
+        barberPin: '1952',
+        clients: [
+          {
+            rut: '18.452.910-3',
+            nombre: 'Matías',
+            apellido: 'González',
+            stamps: 4,
+            totalSpent: 56000,
+            visits: 4,
+            membership: null,
+            createdAt: '2026-01-10'
+          },
+          {
+            rut: '19.304.112-K',
+            nombre: 'Sebastián',
+            apellido: 'Rojas',
+            stamps: 9,
+            totalSpent: 125000,
+            visits: 9,
+            membership: { id: 'mem_3', name: 'Plan Mensual 3 Cortes', price: 35000, cutsLeft: 2, totalCuts: 3 },
+            createdAt: '2025-11-22'
+          }
+        ],
+        appointments: [
+          {
+            id: 1001,
+            rut: '18.452.910-3',
+            clientName: 'Matías González',
+            serviceId: 'corte_barba',
+            serviceName: 'Corte + Barba VIP',
+            price: 20000,
+            date: new Date().toISOString().split('T')[0],
+            time: '17:00',
+            note: 'Degradado medio',
+            status: 'pendiente'
+          },
+          {
+            id: 1002,
+            rut: '19.304.112-K',
+            clientName: 'Sebastián Rojas',
+            serviceId: 'corte',
+            serviceName: 'Corte Clásico / Degradado',
+            price: 0,
+            date: new Date().toISOString().split('T')[0],
+            time: '18:00',
+            note: 'Usando membresía / sello 10',
+            status: 'pendiente'
+          }
+        ]
+      };
+    }
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultDB();
+    let currentClientRut = null;
+    let selectedServiceId = 'corte';
+    let barberUnlocked = false;
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function formatCLP(num) {
+      return '$' + Number(num || 0).toLocaleString('es-CL');
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400 text-lg' : 'fa-solid fa-circle-check text-gold-400 text-lg';
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function formatRutInput(input) {
+      let val = input.value.replace(/[^0-9kK]/g, '').toUpperCase();
+      if (val.length > 9) val = val.slice(0, 9);
+      if (val.length > 1) {
+        const body = val.slice(0, -1);
+        const dv = val.slice(-1);
+        input.value = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + dv;
+      } else {
+        input.value = val;
+      }
+    }
+
+    function normalizeRut(rut) {
+      return rut.trim().toUpperCase();
+    }
+
+    function switchPanel(mode) {
+      const isClient = mode === 'client';
+      document.getElementById('panelClient').classList.toggle('hidden', !isClient);
+      document.getElementById('panelBarber').classList.toggle('hidden', isClient);
+
+      document.getElementById('btnModeClient').className = isClient
+        ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gold-500 text-dark-900'
+        : 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+      document.getElementById('btnModeBarber').className = !isClient
+        ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gold-500 text-dark-900'
+        : 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+
+      if (!isClient && barberUnlocked) renderBarberDashboard();
+    }
+
+    // ---- CLIENT AUTH ----
+    function setAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('formClientLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formClientRegister').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin
+        ? 'py-2 rounded-lg text-sm font-semibold bg-dark-700 text-gold-400 transition'
+        : 'py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'py-2 rounded-lg text-sm font-semibold bg-dark-700 text-gold-400 transition'
+        : 'py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition';
+    }
+
+    function handleClientLogin(e) {
+      e.preventDefault();
+      const rut = normalizeRut(document.getElementById('loginRut').value);
+      const client = db.clients.find(c => c.rut === rut);
+      if (!client) {
+        showToast('RUT no registrado. Crea tu cuenta en "Registrarme".', true);
+        return;
+      }
+      currentClientRut = client.rut;
+      openClientDashboard();
+    }
+
+    function quickDemoLogin(rut) {
+      document.getElementById('loginRut').value = rut;
+      currentClientRut = rut;
+      openClientDashboard();
+    }
+
+    function handleClientRegister(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('regNombre').value.trim();
+      const apellido = document.getElementById('regApellido').value.trim();
+      const rut = normalizeRut(document.getElementById('regRut').value);
+      if (rut.length < 9) {
+        showToast('Ingresa un RUT válido.', true);
+        return;
+      }
+      if (db.clients.some(c => c.rut === rut)) {
+        showToast('Este RUT ya está registrado. Inicia sesión.', true);
+        setAuthTab('login');
+        document.getElementById('loginRut').value = rut;
+        return;
+      }
+      db.clients.push({
+        rut, nombre, apellido,
+        stamps: 0, totalSpent: 0, visits: 0,
+        membership: null,
+        createdAt: new Date().toISOString().split('T')[0]
+      });
+      saveDB();
+      currentClientRut = rut;
+      showToast(`¡Bienvenido, ${nombre}! Tu cuenta VIP fue creada.`);
+      openClientDashboard();
+    }
+
+    function getCurrentClient() {
+      return db.clients.find(c => c.rut === currentClientRut);
+    }
+
+    function openClientDashboard() {
+      document.getElementById('clientAuthView').classList.add('hidden');
+      document.getElementById('clientDashboardView').classList.remove('hidden');
+      document.getElementById('bookDate').value = new Date().toISOString().split('T')[0];
+      renderClientDashboard();
+    }
+
+    function logoutClient() {
+      currentClientRut = null;
+      document.getElementById('clientDashboardView').classList.add('hidden');
+      document.getElementById('clientAuthView').classList.remove('hidden');
+    }
+
+    function switchClientTab(tab) {
+      ['book', 'loyalty', 'memberships', 'history'].forEach(t => {
+        document.getElementById(`ctab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.ctab-btn').forEach(btn => {
+        const active = btn.dataset.ctab === tab;
+        btn.className = active
+          ? 'ctab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-dark-900'
+          : 'ctab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40';
+      });
+    }
+
+    function renderClientDashboard() {
+      const c = getCurrentClient();
+      if (!c) return;
+      document.getElementById('clientGreeting').textContent = `Hola, ${c.nombre} ${c.apellido}`;
+      document.getElementById('clientRutDisplay').textContent = `RUT: ${c.rut}`;
+      document.getElementById('statClientVisits').textContent = c.visits;
+      document.getElementById('statClientSpent').textContent = formatCLP(c.totalSpent);
+
+      renderServices();
+      renderStamps(c);
+      renderMemberships(c);
+      renderClientHistory(c);
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = SERVICES.map(s => {
+        const active = s.id === selectedServiceId;
+        return `
+          <button type="button" onclick="selectService('${s.id}')"
+            class="text-left p-4 rounded-2xl border transition-all ${active ? 'bg-dark-700 border-gold-500 shadow-lg shadow-gold-500/10' : 'bg-dark-800 border-dark-600 hover:border-gold-500/40'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-9 h-9 rounded-lg ${active ? 'gold-gradient text-dark-900' : 'bg-dark-900 text-gold-400'} flex items-center justify-center">
+                <i class="fa-solid ${s.icon}"></i>
+              </div>
+              <span class="text-sm font-black gold-text">${formatCLP(s.price)}</span>
+            </div>
+            <h4 class="font-bold text-white mt-3 text-sm">${s.name}</h4>
+            <p class="text-xs text-zinc-400 mt-1">${s.desc}</p>
+            <p class="text-[11px] text-zinc-500 mt-2"><i class="fa-regular fa-clock mr-1"></i>${s.duration}</p>
+          </button>`;
+      }).join('');
+      updateBookingSummary();
+    }
+
+    function selectService(id) {
+      selectedServiceId = id;
+      renderServices();
+    }
+
+    function getDiscountedPrice(client, basePrice, serviceId) {
+      const isCut = serviceId === 'corte' || serviceId === 'corte_barba';
+      if (isCut && client.stamps === 9) return { price: 0, note: '¡Sello N° 10! Tu corte es GRATIS.' };
+      if (isCut && client.stamps === 4) return { price: Math.round(basePrice * 0.5), note: '¡Sello N° 5! Tienes 50% de descuento.' };
+      if (isCut && client.membership && client.membership.cutsLeft > 0) return { price: 0, note: `Cubierto por tu ${client.membership.name}.` };
+      return { price: basePrice, note: '' };
+    }
+
+    function updateBookingSummary() {
+      const c = getCurrentClient();
+      const s = SERVICES.find(x => x.id === selectedServiceId);
+      if (!c || !s) return;
+      const calc = getDiscountedPrice(c, s.price, s.id);
+      document.getElementById('selectedServiceName').textContent = s.name;
+      document.getElementById('selectedServicePrice').textContent = calc.price === s.price
+        ? formatCLP(s.price)
+        : `${formatCLP(calc.price)} (Normal: ${formatCLP(s.price)})`;
+      const noteEl = document.getElementById('discountNote');
+      if (calc.note) {
+        noteEl.textContent = calc.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+    }
+
+    function handleBookAppointment(e) {
+      e.preventDefault();
+      const c = getCurrentClient();
+      const s = SERVICES.find(x => x.id === selectedServiceId);
+      const calc = getDiscountedPrice(c, s.price, s.id);
+      db.appointments.unshift({
+        id: Date.now(),
+        rut: c.rut,
+        clientName: `${c.nombre} ${c.apellido}`,
+        serviceId: s.id,
+        serviceName: s.name,
+        price: calc.price,
+        date: document.getElementById('bookDate').value,
+        time: document.getElementById('bookTime').value,
+        note: document.getElementById('bookNote').value.trim(),
+        status: 'pendiente'
+      });
+      saveDB();
+      document.getElementById('bookNote').value = '';
+      showToast('¡Hora agendada con éxito en Ignacio Boss!');
+      renderClientDashboard();
+      switchClientTab('history');
+    }
+
+    function renderStamps(c) {
+      document.getElementById('loyaltyCountBig').textContent = `${c.stamps} / 10`;
+      const grid = document.getElementById('stampsGrid');
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        const filled = i <= c.stamps;
+        const isReward5 = i === 5;
+        const isReward10 = i === 10;
+        let label = `Sello ${i}`;
+        if (isReward5) label = '50% DCTO';
+        if (isReward10) label = 'GRATIS';
+
+        html += `
+          <div class="rounded-2xl p-3 text-center border flex flex-col items-center justify-center min-h-[88px] transition
+            ${filled ? 'bg-gold-500/15 border-gold-500 text-gold-400' : 'bg-dark-900 border-dark-600 text-zinc-500'}">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-1.5
+              ${filled ? 'gold-gradient text-dark-900' : 'bg-dark-800 border border-dark-600 text-zinc-500'}">
+              <i class="fa-solid ${isReward10 ? 'fa-gift' : isReward5 ? 'fa-percent' : filled ? 'fa-check' : 'fa-scissors'}"></i>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wide">${label}</span>
+          </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderMemberships(c) {
+      const banner = document.getElementById('activeMembershipBanner');
+      if (c.membership) {
+        banner.classList.remove('hidden');
+        document.getElementById('activeMemName').textContent = c.membership.name;
+        document.getElementById('activeMemCuts').textContent = `Cortes disponibles este mes: ${c.membership.cutsLeft} de ${c.membership.totalCuts}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      document.getElementById('membershipsGrid').innerHTML = MEMBERSHIPS.map(m => {
+        const isActive = c.membership && c.membership.id === m.id;
+        return `
+          <div class="rounded-2xl p-5 flex flex-col border ${m.featured ? 'bg-dark-800 border-gold-500 shadow-xl shadow-gold-500/10' : 'card-vip'}">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${m.featured ? 'gold-gradient text-dark-900' : 'bg-dark-700 text-gold-400'}">${m.badge}</span>
+              ${isActive ? '<span class="text-xs text-emerald-400 font-bold"><i class="fa-solid fa-check mr-1"></i>Activa</span>' : ''}
+            </div>
+            <h3 class="text-lg font-bold text-white">${m.name}</h3>
+            <p class="text-3xl font-black gold-text mt-2">${formatCLP(m.price)}<span class="text-xs text-zinc-400 font-normal"> / mes</span></p>
+            <ul class="mt-4 space-y-2 text-sm text-zinc-300 flex-1">
+              ${m.features.map(f => `<li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-gold-400 text-xs"></i>${f}</li>`).join('')}
+            </ul>
+            <button onclick="activateMembership('${m.id}')" class="mt-5 w-full py-2.5 rounded-xl font-bold text-sm transition ${isActive ? 'bg-dark-700 text-zinc-400' : 'gold-gradient text-dark-900 hover:opacity-95'}">
+              ${isActive ? 'Plan Actual' : 'Activar Membresía'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function activateMembership(memId) {
+      const c = getCurrentClient();
+      const m = MEMBERSHIPS.find(x => x.id === memId);
+      if (!c || !m) return;
+      c.membership = { id: m.id, name: m.name, price: m.price, cutsLeft: m.cuts, totalCuts: m.cuts };
+      c.totalSpent += m.price;
+      saveDB();
+      showToast(`¡${m.name} activada con éxito!`);
+      renderClientDashboard();
+    }
+
+    function renderClientHistory(c) {
+      const list = document.getElementById('clientHistoryList');
+      const items = db.appointments.filter(a => a.rut === c.rut);
+      if (items.length === 0) {
+        list.innerHTML = `<div class="card-vip rounded-2xl p-8 text-center text-zinc-400 text-sm">Aún no tienes citas registradas.</div>`;
+        return;
+      }
+      list.innerHTML = items.map(a => {
+        const badgeColor = a.status === 'completada'
+          ? 'bg-emerald-500/15 text-emerald-400'
+          : a.status === 'cancelada' ? 'bg-red-500/15 text-red-400' : 'bg-gold-500/15 text-gold-400';
+        return `
+          <div class="card-vip rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">${a.serviceName}</span>
+                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${badgeColor}">${a.status}</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${a.date} · <i class="fa-regular fa-clock mx-1"></i>${a.time}</p>
+              ${a.note ? `<p class="text-xs text-zinc-500 mt-0.5">Nota: ${a.note}</p>` : ''}
+            </div>
+            <div class="text-right">
+              <p class="text-base font-black gold-text">${formatCLP(a.price)}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---- BARBER PANEL ----
+    function handleBarberLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('barberPinInput').value.trim();
+      if (pin !== db.barberPin) {
+        showToast('Código PIN incorrecto.', true);
+        return;
+      }
+      barberUnlocked = true;
+      document.getElementById('barberPinInput').value = '';
+      document.getElementById('barberPinView').classList.add('hidden');
+      document.getElementById('barberDashboardView').classList.remove('hidden');
+      renderBarberDashboard();
+      showToast('Panel de Barbero desbloqueado.');
+    }
+
+    function logoutBarber() {
+      barberUnlocked = false;
+      document.getElementById('barberDashboardView').classList.add('hidden');
+      document.getElementById('barberPinView').classList.remove('hidden');
+    }
+
+    function switchBarberTab(tab) {
+      ['agenda', 'clients', 'security'].forEach(t => {
+        document.getElementById(`btab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.btab-btn').forEach(btn => {
+        const active = btn.dataset.btab === tab;
+        btn.className = active
+          ? 'btab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-dark-900'
+          : 'btab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-dark-800 text-zinc-300 border border-dark-600 hover:border-gold-500/40';
+      });
+    }
+
+    function renderBarberDashboard() {
+      document.getElementById('kpiPending').textContent = db.appointments.filter(a => a.status === 'pendiente').length;
+      document.getElementById('kpiClients').textContent = db.clients.length;
+      document.getElementById('kpiMembers').textContent = db.clients.filter(c => c.membership).length;
+      const revenue = db.clients.reduce((acc, c) => acc + Number(c.totalSpent || 0), 0);
+      document.getElementById('kpiRevenue').textContent = formatCLP(revenue);
+
+      renderBarberAppointments();
+      renderBarberClients();
+    }
+
+    function renderBarberAppointments() {
+      const list = document.getElementById('barberAppointmentsList');
+      if (db.appointments.length === 0) {
+        list.innerHTML = `<div class="card-vip rounded-2xl p-8 text-center text-zinc-400 text-sm">No hay citas agendadas.</div>`;
+        return;
+      }
+      list.innerHTML = db.appointments.map(a => {
+        const badgeColor = a.status === 'completada'
+          ? 'bg-emerald-500/15 text-emerald-400'
+          : a.status === 'cancelada' ? 'bg-red-500/15 text-red-400' : 'bg-gold-500/15 text-gold-400';
+        return `
+          <div class="card-vip rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-white">${a.clientName}</span>
+                <span class="text-xs text-zinc-400 font-mono">(${a.rut})</span>
+                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${badgeColor}">${a.status}</span>
+              </div>
+              <p class="text-sm text-gold-400 font-semibold mt-1">${a.serviceName} · ${formatCLP(a.price)}</p>
+              <p class="text-xs text-zinc-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${a.date} · <i class="fa-regular fa-clock mx-1"></i>${a.time}${a.note ? ` · ${a.note}` : ''}</p>
+            </div>
+            ${a.status === 'pendiente' ? `
+              <div class="flex gap-2">
+                <button onclick="completeAppointment(${a.id})" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-xs font-bold transition">
+                  <i class="fa-solid fa-check mr-1"></i>Completar (+1 Sello)
+                </button>
+                <button onclick="cancelAppointment(${a.id})" class="px-3.5 py-2 rounded-xl bg-red-500/15 text-red-400 hover:bg-red-500/25 text-xs font-bold transition">
+                  Cancelar
+                </button>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function completeAppointment(id) {
+      const a = db.appointments.find(x => x.id === id);
+      if (!a || a.status !== 'pendiente') return;
+      a.status = 'completada';
+      const c = db.clients.find(x => x.rut === a.rut);
+      if (c) {
+        c.visits += 1;
+        c.totalSpent += a.price;
+        if (a.serviceId === 'corte' || a.serviceId === 'corte_barba') {
+          if (c.membership && c.membership.cutsLeft > 0) c.membership.cutsLeft -= 1;
+          c.stamps = c.stamps >= 10 ? 1 : c.stamps + 1;
+        }
+      }
+      saveDB();
+      showToast('Cita completada y sello actualizado.');
+      renderBarberDashboard();
+      if (currentClientRut === a.rut) renderClientDashboard();
+    }
+
+    function cancelAppointment(id) {
+      const a = db.appointments.find(x => x.id === id);
+      if (!a) return;
+      a.status = 'cancelada';
+      saveDB();
+      showToast('Cita cancelada.');
+      renderBarberDashboard();
+    }
+
+    function renderBarberClients() {
+      const q = (document.getElementById('searchClientInput').value || '').toLowerCase();
+      const filtered = db.clients.filter(c =>
+        `${c.nombre} ${c.apellido} ${c.rut}`.toLowerCase().includes(q)
+      );
+      const list = document.getElementById('barberClientsList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-2 card-vip rounded-2xl p-6 text-center text-zinc-400 text-sm">No se encontraron clientes.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(c => `
+        <div class="card-vip rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-white">${c.nombre} ${c.apellido}</h4>
+              <p class="text-xs text-zinc-400 font-mono">RUT: ${c.rut}</p>
+            </div>
+            <span class="text-xs font-bold gold-text">${formatCLP(c.totalSpent)}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-dark-900 border border-dark-600 text-zinc-300">Visitas: <strong>${c.visits}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-dark-900 border border-gold-500/40 text-gold-400">Sellos: <strong>${c.stamps}/10</strong></span>
+            ${c.membership ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">${c.membership.name} (${c.membership.cutsLeft} disp.)</span>` : ''}
+          </div>
+          <div class="flex gap-2 pt-2 border-t border-dark-600">
+            <button onclick="adjustStamp('${c.rut}', 1)" class="flex-1 py-1.5 rounded-lg bg-gold-500/15 text-gold-400 hover:bg-gold-500/25 text-xs font-bold transition">+1 Sello</button>
+            <button onclick="adjustStamp('${c.rut}', -1)" class="flex-1 py-1.5 rounded-lg bg-dark-700 text-zinc-300 hover:bg-dark-600 text-xs font-bold transition">-1 Sello</button>
+            <button onclick="resetStamps('${c.rut}')" class="px-3 py-1.5 rounded-lg bg-dark-700 text-red-400 hover:bg-red-500/20 text-xs font-bold transition">Reiniciar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adjustStamp(rut, delta) {
+      const c = db.clients.find(x => x.rut === rut);
+      if (!c) return;
+      c.stamps = Math.max(0, Math.min(10, c.stamps + delta));
+      saveDB();
+      renderBarberClients();
+      if (currentClientRut === rut) renderClientDashboard();
+    }
+
+    function resetStamps(rut) {
+      const c = db.clients.find(x => x.rut === rut);
+      if (!c) return;
+      c.stamps = 0;
+      saveDB();
+      showToast('Tarjeta de sellos reiniciada.');
+      renderBarberClients();
+      if (currentClientRut === rut) renderClientDashboard();
+    }
+
+    function handleChangePin(e) {
+      e.preventDefault();
+      const oldPin = document.getElementById('oldPinInput').value.trim();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      if (oldPin !== db.barberPin) {
+        showToast('El PIN actual no coincide.', true);
+        return;
+      }
+      db.barberPin = newPin;
+      saveDB();
+      document.getElementById('oldPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      showToast('¡Código PIN actualizado correctamente!');
+    }
+  </script>
+</body>
+</html>
